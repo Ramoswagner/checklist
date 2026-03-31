@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Life OS — Wagner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #041D56;
+      --navy2: #0A2870;
+      --gold: #C4A35A;
+      --gold2: #D4B86A;
+      --white: #FFFFFF;
+      --bg: #F4F3F0;
+      --surface: #FFFFFF;
+      --text: #18182A;
+      --muted: #7A7A8C;
+      --border: rgba(4,29,86,0.10);
+      --border2: rgba(4,29,86,0.18);
+      --cat-work:     #041D56;
+      --cat-personal: #2A6FD4;
+      --cat-biblical: #B8963E;
+      --cat-english:  #1A9980;
+      --cat-health:   #2E9E5E;
+      --cat-study:    #7B3FBE;
+      --r: 14px;
+      --r-sm: 10px;
+      --nav: 68px;
+      --sb: env(safe-area-inset-bottom, 0px);
+    }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    html, body { height:100%; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      max-width: 430px;
+      margin: 0 auto;
+      position: relative;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ───────────────────────── */
+    .header {
+      background: var(--navy);
+      padding: 54px 20px 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .header::before {
+      content: '';
+      position: absolute;
+      top: -50px; right: -50px;
+      width: 200px; height: 200px;
+      border-radius: 50%;
+      background: rgba(196,163,90,0.10);
+      pointer-events: none;
+    }
+    .header::after {
+      content: '';
+      position: absolute;
+      bottom: 10px; left: -30px;
+      width: 120px; height: 120px;
+      border-radius: 50%;
+      background: rgba(196,163,90,0.06);
+      pointer-events: none;
+    }
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+    .greeting {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 30px;
+      font-weight: 600;
+      color: #fff;
+      line-height: 1.15;
+    }
+    .greeting em { color: var(--gold); font-style: normal; }
+    .header-date {
+      font-size: 12px;
+      color: rgba(255,255,255,0.5);
+      margin-top: 3px;
+      text-transform: capitalize;
+    }
+    .settings-btn {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+      transition: background .2s;
+    }
+    .settings-btn:hover { background: rgba(255,255,255,0.14); }
+
+    /* ── DAY STRIP ─────────────────────── */
+    .day-strip {
+      background: var(--navy);
+      padding: 0 14px 16px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .day-strip::-webkit-scrollbar { display: none; }
+    .day-chip {
+      flex-shrink: 0;
+      display: flex; flex-direction: column; align-items: center;
+      gap: 3px;
+      padding: 8px 11px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background .2s;
+      min-width: 46px;
+      border: 1.5px solid transparent;
+    }
+    .day-chip.active { background: var(--gold); }
+    .day-chip:not(.active):hover { background: rgba(255,255,255,0.08); }
+    .dc-label { font-size: 9px; font-weight: 500; color: rgba(255,255,255,0.55); text-transform: uppercase; letter-spacing: .06em; }
+    .dc-num   { font-size: 18px; font-weight: 500; color: #fff; line-height: 1; }
+    .dc-dot   { width: 4px; height: 4px; border-radius: 50%; background: rgba(255,255,255,0.25); }
+    .day-chip.active .dc-label { color: var(--navy); }
+    .day-chip.active .dc-num   { color: var(--navy); font-weight: 600; }
+    .day-chip.active .dc-dot   { background: rgba(4,29,86,0.4); }
+    .day-chip.has-tasks .dc-dot { background: var(--gold); }
+    .day-chip.active.has-tasks .dc-dot { background: var(--navy); }
+
+    /* ── MAIN ──────────────────────────── */
+    .main {
+      padding: 16px 14px calc(var(--nav) + var(--sb) + 16px);
+    }
+
+    /* ── VIEWS ─────────────────────────── */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* ── SECTION HEADER ────────────────── */
+    .sh {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 20px 0 10px;
+    }
+    .sh:first-child { margin-top: 0; }
+    .sh-title {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: .10em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .sh-count { font-size: 12px; color: var(--muted); }
+
+    /* ── BRIEFING CARD ─────────────────── */
+    .briefing {
+      background: var(--navy);
+      border-radius: var(--r);
+      padding: 18px;
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+    .briefing::after {
+      content: '';
+      position: absolute;
+      bottom: -24px; right: -24px;
+      width: 110px; height: 110px;
+      border-radius: 50%;
+      background: rgba(196,163,90,0.12);
+      pointer-events: none;
+    }
+    .b-label {
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .b-text {
+      font-size: 13.5px;
+      color: rgba(255,255,255,0.82);
+      line-height: 1.65;
+      position: relative;
+      z-index: 1;
+      min-height: 36px;
+    }
+    .b-btn {
+      margin-top: 12px;
+      background: rgba(196,163,90,0.18);
+      border: 1px solid rgba(196,163,90,0.35);
+      color: var(--gold);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      position: relative;
+      z-index: 1;
+      transition: background .2s;
+    }
+    .b-btn:hover { background: rgba(196,163,90,0.28); }
+
+    /* ── QUICK LINKS ───────────────────── */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+    .ql {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 13px;
+      cursor: pointer;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: transform .15s;
+    }
+    .ql:active { transform: scale(0.97); }
+    .ql-icon {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .ql-title { font-size: 13px; font-weight: 500; color: var(--text); }
+    .ql-sub   { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+    /* ── TASK CARD ──────────────────────── */
+    .tc {
+      background: var(--surface);
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border);
+      padding: 13px 14px;
+      margin-bottom: 7px;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      position: relative;
+      overflow: hidden;
+      transition: transform .14s, opacity .2s;
+    }
+    .tc::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: var(--cc, var(--navy));
+    }
+    .tc:active { transform: scale(0.985); }
+    .tc.done { opacity: .48; }
+    .tc.done .tc-title { text-decoration: line-through; color: var(--muted); }
+
+    .tc-check {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--cc, var(--navy));
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      cursor: pointer;
+      transition: all .2s;
+      background: transparent;
+    }
+    .tc.done .tc-check {
+      background: var(--cc, var(--navy));
+    }
+    .tc-check-icon { display: none; color: #fff; font-size: 11px; font-weight: 600; }
+    .tc.done .tc-check-icon { display: block; }
+
+    .tc-body { flex: 1; min-width: 0; }
+    .tc-title {
+      font-size: 14.5px;
+      font-weight: 400;
+      color: var(--text);
+      line-height: 1.3;
+      margin-bottom: 5px;
+    }
+    .tc-meta { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+    .tc-time  { font-size: 11.5px; color: var(--muted); }
+    .tc-cat   {
+      font-size: 10px;
+      font-weight: 500;
+      padding: 2px 7px;
+      border-radius: 20px;
+      background: color-mix(in srgb, var(--cc, var(--navy)) 11%, transparent);
+      color: var(--cc, var(--navy));
+    }
+    .tc-rec   { font-size: 11px; color: var(--muted); }
+    .tc-pri   { font-size: 11px; }
+
+    /* ── EMPTY ──────────────────────────── */
+    .empty {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--muted);
+    }
+    .empty-icon { font-size: 36px; margin-bottom: 10px; opacity: .6; }
+    .empty-text { font-size: 13.5px; line-height: 1.6; }
+
+    /* ── WEEK VIEW ──────────────────────── */
+    .wday { margin-bottom: 22px; }
+    .wday-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .wday-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted);
+      text-transform: capitalize;
+      white-space: nowrap;
+    }
+    .wday-label.today { color: var(--navy); font-weight: 600; }
+    .wday-count {
+      font-size: 10px;
+      color: var(--muted);
+      background: var(--bg);
+      padding: 1px 6px;
+      border-radius: 20px;
+    }
+    .wday-line { flex: 1; height: 1px; background: var(--border); }
+    .wday-free { font-size: 12.5px; color: var(--muted); padding: 6px 0; font-style: italic; }
+
+    /* ── BOTTOM NAV ─────────────────────── */
+    .bnav {
+      position: fixed;
+      bottom: 0;
+      left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 430px;
+      background: var(--white);
+      border-top: 1px solid var(--border2);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 8px 0 calc(8px + var(--sb));
+      z-index: 100;
+    }
+    .ni {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 4px 14px;
+      border-radius: 12px;
+      background: none;
+      border: none;
+      font-family: 'DM Sans', sans-serif;
+      transition: background .15s;
+    }
+    .ni:hover { background: var(--bg); }
+    .ni-ico { font-size: 20px; line-height: 1; }
+    .ni-lbl { font-size: 9.5px; font-weight: 400; color: var(--muted); }
+    .ni.active .ni-lbl { color: var(--navy); font-weight: 500; }
+
+    .ni-add {
+      width: 50px; height: 50px;
+      border-radius: 50%;
+      background: var(--navy);
+      border: none;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 18px rgba(4,29,86,0.32);
+      transition: transform .2s, box-shadow .2s;
+      margin-top: -18px;
+      font-size: 26px;
+      color: #fff;
+      line-height: 1;
+    }
+    .ni-add:active { transform: scale(0.93); box-shadow: 0 2px 8px rgba(4,29,86,0.22); }
+
+    /* ── SHEET (BOTTOM MODAL) ───────────── */
+    .overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.48);
+      z-index: 200;
+      display: none;
+      align-items: flex-end;
+    }
+    .overlay.open { display: flex; }
+    .sheet {
+      background: var(--white);
+      border-radius: 22px 22px 0 0;
+      padding: 0 18px calc(18px + var(--sb));
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      animation: slideUp .28s cubic-bezier(.32,.72,0,1);
+    }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .sh-handle {
+      width: 38px; height: 4px;
+      background: var(--border2);
+      border-radius: 2px;
+      margin: 12px auto 18px;
+    }
+    .sh-ttl {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 18px;
+    }
+
+    /* ── AI INPUT ───────────────────────── */
+    .ai-wrap {
+      background: var(--bg);
+      border-radius: var(--r-sm);
+      padding: 13px;
+      margin-bottom: 14px;
+    }
+    .ai-lbl {
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: .10em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 7px;
+    }
+    .ai-txt {
+      width: 100%;
+      background: transparent;
+      border: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14.5px;
+      color: var(--text);
+      resize: none;
+      outline: none;
+      min-height: 52px;
+    }
+    .ai-txt::placeholder { color: var(--muted); }
+    .ai-row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 9px; }
+
+    /* ── AI PREVIEW ─────────────────────── */
+    .ai-prev {
+      background: var(--bg);
+      border-radius: var(--r-sm);
+      border-left: 3px solid var(--gold);
+      padding: 13px;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .ai-prev.show { display: block; }
+    .ai-prev-lbl {
+      font-size: 9px; font-weight: 500;
+      letter-spacing: .10em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 8px;
+    }
+    .ai-prev-title { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 7px; }
+    .ai-prev-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .ai-prev-tag {
+      font-size: 10.5px;
+      padding: 2px 8px;
+      border-radius: 20px;
+      background: var(--white);
+      border: 1px solid var(--border2);
+      color: var(--muted);
+    }
+
+    /* ── FORM ───────────────────────────── */
+    .or-div {
+      text-align: center;
+      position: relative;
+      margin: 14px 0;
+    }
+    .or-div::before {
+      content: ''; position: absolute;
+      top: 50%; left: 0; right: 0;
+      height: 1px; background: var(--border2);
+    }
+    .or-div span {
+      position: relative;
+      background: var(--white);
+      padding: 0 10px;
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+    .fg { margin-bottom: 14px; }
+    .fl { font-size: 11px; font-weight: 500; color: var(--muted); margin-bottom: 5px; display: block; }
+    .fi {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid transparent;
+      border-radius: var(--r-sm);
+      padding: 11px 13px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+      transition: border-color .2s;
+    }
+    .fi:focus { border-color: var(--navy); }
+    .fi::placeholder { color: var(--muted); }
+    .frow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* ── CATEGORY GRID ──────────────────── */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    .co {
+      padding: 10px 7px;
+      border-radius: var(--r-sm);
+      border: 1.5px solid var(--border);
+      cursor: pointer;
+      text-align: center;
+      transition: all .18s;
+    }
+    .co.sel {
+      border-color: var(--cc);
+      background: color-mix(in srgb, var(--cc) 9%, white);
+    }
+    .co-ico { font-size: 18px; margin-bottom: 3px; }
+    .co-lbl { font-size: 9.5px; font-weight: 500; color: var(--muted); }
+    .co.sel .co-lbl { color: var(--cc); }
+
+    /* ── BUTTONS ─────────────────────────── */
+    .btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 9px 17px;
+      border-radius: 20px;
+      cursor: pointer;
+      border: none;
+      transition: all .18s;
+    }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-navy:active { background: var(--navy2); }
+    .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border2); }
+    .btn-gold { background: var(--gold); color: #fff; }
+    .btn-gold:active { background: var(--gold2); }
+    .btn-full { width: 100%; padding: 14px; font-size: 15px; border-radius: var(--r-sm); }
+
+    /* ── SETTINGS MODAL ─────────────────── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.48);
+      z-index: 300;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--white);
+      border-radius: var(--r);
+      padding: 24px;
+      width: 100%;
+      max-width: 390px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-ttl {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 18px;
+    }
+    .modal-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .setup-step {
+      background: var(--bg);
+      border-radius: var(--r-sm);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      gap: 10px;
+    }
+    .ss-num {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: var(--navy);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 500;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .ss-text { font-size: 12.5px; color: var(--text); line-height: 1.55; }
+    .ss-text strong { color: var(--navy); }
+    .ss-text code {
+      background: rgba(4,29,86,0.08);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-family: monospace;
+    }
+
+    /* ── DEVO SHEET ──────────────────────── */
+    .devo-verse {
+      background: rgba(196,163,90,0.15);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .devo-lbl {
+      font-size: 9px; font-weight: 500;
+      letter-spacing: .12em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 6px;
+    }
+    .devo-v-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 17px; font-style: italic;
+      color: var(--text); line-height: 1.55;
+    }
+    .devo-section { margin-bottom: 14px; }
+    .devo-s-lbl {
+      font-size: 9px; font-weight: 500;
+      letter-spacing: .12em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 6px;
+    }
+    .devo-body {
+      font-size: 14px; color: var(--text);
+      line-height: 1.65;
+    }
+    .devo-prayer {
+      background: var(--bg);
+      border-radius: var(--r-sm);
+      border-left: 3px solid var(--gold);
+      padding: 13px;
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.65;
+      font-style: italic;
+    }
+
+    /* ── TOAST ────────────────────────────── */
+    .toast {
+      position: fixed;
+      bottom: calc(var(--nav) + 10px + var(--sb));
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #1a1a2e;
+      color: #fff;
+      font-size: 13px;
+      padding: 9px 18px;
+      border-radius: 20px;
+      opacity: 0;
+      transition: all .28s;
+      z-index: 500;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ── SPINNER ──────────────────────────── */
+    .spin {
+      display: inline-block;
+      width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: rotate .65s linear infinite;
+      vertical-align: middle;
+    }
+    .spin-dark {
+      border-color: rgba(4,29,86,0.2);
+      border-top-color: var(--navy);
+    }
+    @keyframes rotate { to { transform: rotate(360deg); } }
+
+    /* ── SKELETON ─────────────────────────── */
+    .skel {
+      background: var(--bg);
+      border-radius: var(--r-sm);
+      height: 68px;
+      margin-bottom: 7px;
+      animation: pulse 1.3s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════ HEADER ══════════════════════════════ -->
+<div class="header">
+  <div class="header-row">
+    <div>
+      <div class="greeting" id="greeting">Bom dia, <em>Wagner.</em></div>
+      <div class="header-date" id="hdate"></div>
+    </div>
+    <button class="settings-btn" onclick="openSettings()">⚙️</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ DAY STRIP ═══════════════════════════ -->
+<div class="day-strip" id="day-strip"></div>
+
+<!-- ═══════════════════════════ MAIN ════════════════════════════════ -->
+<div class="main">
+
+  <!-- TODAY VIEW -->
+  <div class="view active" id="v-today">
+    <!-- Briefing -->
+    <div class="briefing">
+      <div class="b-label">✦ Morning Briefing</div>
+      <div class="b-text" id="b-text">Gere seu briefing inteligente para começar o dia com foco.</div>
+      <button class="b-btn" id="b-btn" onclick="generateBriefing()">✦ Gerar com Gemini</button>
+    </div>
+
+    <!-- Quick links -->
+    <div class="quick-grid">
+      <a href="https://ramoswagner.github.io/testeingles/" target="_blank" class="ql">
+        <div class="ql-icon" style="background:rgba(26,153,128,.11)">🇬🇧</div>
+        <div>
+          <div class="ql-title">English</div>
+          <div class="ql-sub">Wagner.English</div>
+        </div>
+      </a>
+      <div class="ql" onclick="openDevo()">
+        <div class="ql-icon" style="background:rgba(196,163,90,.11)">✝️</div>
+        <div>
+          <div class="ql-title">Devocional</div>
+          <div class="ql-sub" id="devo-sub">Gerar hoje</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tasks -->
+    <div class="sh">
+      <span class="sh-title">Tarefas de hoje</span>
+      <span class="sh-count" id="today-count"></span>
+    </div>
+    <div id="today-list"></div>
+  </div>
+
+  <!-- WEEK VIEW -->
+  <div class="view" id="v-week">
+    <div id="week-content"></div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════ BOTTOM NAV ══════════════════════════ -->
+<nav class="bnav">
+  <button class="ni active" id="ni-hoje" onclick="setView('today')">
+    <span class="ni-ico">📋</span>
+    <span class="ni-lbl">Hoje</span>
+  </button>
+  <button class="ni" id="ni-semana" onclick="setView('week')">
+    <span class="ni-ico">📅</span>
+    <span class="ni-lbl">Semana</span>
+  </button>
+  <button class="ni-add" onclick="openAdd()">＋</button>
+  <button class="ni" onclick="openDevo()">
+    <span class="ni-ico">✝️</span>
+    <span class="ni-lbl">Devo</span>
+  </button>
+  <button class="ni" onclick="openSettings()">
+    <span class="ni-ico">⚙️</span>
+    <span class="ni-lbl">Config</span>
+  </button>
+</nav>
+
+<!-- ═══════════════════════════ ADD TASK SHEET ══════════════════════ -->
+<div class="overlay" id="add-sheet" onclick="overlayClose(event,'add-sheet')">
+  <div class="sheet">
+    <div class="sh-handle"></div>
+    <div class="sh-ttl">Nova Tarefa</div>
+
+    <!-- AI -->
+    <div class="ai-wrap">
+      <div class="ai-lbl">✦ Descreva em linguagem natural</div>
+      <textarea class="ai-txt" id="ai-in" rows="2"
+        placeholder="Ex: Reunião com cliente amanhã às 14h, trabalho, urgente..."></textarea>
+      <div class="ai-row">
+        <button class="btn btn-ghost" style="font-size:12px;padding:7px 13px" onclick="clearAI()">Limpar</button>
+        <button class="btn btn-gold" id="ai-btn" onclick="geminiParse()">✦ Interpretar</button>
+      </div>
+    </div>
+
+    <!-- AI Preview -->
+    <div class="ai-prev" id="ai-prev">
+      <div class="ai-prev-lbl">✦ Gemini interpretou</div>
+      <div class="ai-prev-title" id="prev-title"></div>
+      <div class="ai-prev-tags" id="prev-tags"></div>
+    </div>
+
+    <div class="or-div"><span>ou preencha manualmente</span></div>
+
+    <!-- Form -->
+    <div class="fg">
+      <label class="fl">Título</label>
+      <input type="text" class="fi" id="f-title" placeholder="O que você precisa fazer?">
+    </div>
+
+    <div class="fg">
+      <label class="fl">Categoria</label>
+      <div class="cat-grid" id="cat-grid">
+        <div class="co sel" data-cat="personal" style="--cc:var(--cat-personal)" onclick="selCat(this)">
+          <div class="co-ico">👤</div><div class="co-lbl">Pessoal</div>
+        </div>
+        <div class="co" data-cat="work" style="--cc:var(--cat-work)" onclick="selCat(this)">
+          <div class="co-ico">💼</div><div class="co-lbl">Trabalho</div>
+        </div>
+        <div class="co" data-cat="biblical" style="--cc:var(--cat-biblical)" onclick="selCat(this)">
+          <div class="co-ico">✝️</div><div class="co-lbl">Bíblico</div>
+        </div>
+        <div class="co" data-cat="english" style="--cc:var(--cat-english)" onclick="selCat(this)">
+          <div class="co-ico">🇬🇧</div><div class="co-lbl">Inglês</div>
+        </div>
+        <div class="co" data-cat="health" style="--cc:var(--cat-health)" onclick="selCat(this)">
+          <div class="co-ico">💪</div><div class="co-lbl">Saúde</div>
+        </div>
+        <div class="co" data-cat="study" style="--cc:var(--cat-study)" onclick="selCat(this)">
+          <div class="co-ico">📚</div><div class="co-lbl">Estudo</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="frow">
+      <div class="fg">
+        <label class="fl">Data</label>
+        <input type="date" class="fi" id="f-date">
+      </div>
+      <div class="fg">
+        <label class="fl">Hora</label>
+        <input type="time" class="fi" id="f-time">
+      </div>
+    </div>
+
+    <div class="frow">
+      <div class="fg">
+        <label class="fl">Prioridade</label>
+        <select class="fi" id="f-pri">
+          <option value="medium">🟡 Média</option>
+          <option value="high">🔴 Alta</option>
+          <option value="low">🟢 Baixa</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label class="fl">Recorrência</label>
+        <select class="fi" id="f-rec">
+          <option value="none">Uma vez</option>
+          <option value="daily">Diária</option>
+          <option value="weekly">Semanal</option>
+          <option value="monthly">Mensal</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="fg">
+      <label class="fl">Descrição (opcional)</label>
+      <textarea class="fi" id="f-desc" rows="2" placeholder="Detalhes..."></textarea>
+    </div>
+
+    <button class="btn btn-navy btn-full" onclick="saveTask()">Salvar Tarefa</button>
+    <div style="height:8px"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ DEVOCIONAL SHEET ════════════════════ -->
+<div class="overlay" id="devo-sheet" onclick="overlayClose(event,'devo-sheet')">
+  <div class="sheet">
+    <div class="sh-handle"></div>
+    <div class="sh-ttl" style="color:var(--gold)">✦ Devocional</div>
+
+    <div class="ai-wrap" id="devo-input-wrap">
+      <div class="ai-lbl">Como você está hoje?</div>
+      <textarea class="ai-txt" id="devo-feel" rows="2"
+        placeholder="Descreva como está se sentindo (opcional)..."></textarea>
+      <div class="ai-row">
+        <button class="btn btn-gold" id="devo-btn" onclick="generateDevo()">✦ Gerar Devocional</button>
+      </div>
+    </div>
+
+    <div id="devo-result"></div>
+    <div style="height:8px"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ SETTINGS MODAL ══════════════════════ -->
+<div class="modal-overlay" id="settings-modal">
+  <div class="modal">
+    <div class="modal-ttl">⚙️ Configurações</div>
+
+    <!-- Setup Guide -->
+    <div style="margin-bottom:18px">
+      <div style="font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px">
+        Como configurar o Google Sheets
+      </div>
+      <div class="setup-step">
+        <div class="ss-num">1</div>
+        <div class="ss-text">Crie uma planilha no Google Sheets e nomeie a aba como <strong>Tasks</strong></div>
+      </div>
+      <div class="setup-step">
+        <div class="ss-num">2</div>
+        <div class="ss-text">Acesse <strong>Extensões → Apps Script</strong> e cole o código do arquivo <code>apps-script.js</code></div>
+      </div>
+      <div class="setup-step">
+        <div class="ss-num">3</div>
+        <div class="ss-text">Clique em <strong>Implantar → Novo implante → Aplicativo Web</strong>. Acesso: <strong>Qualquer pessoa</strong></div>
+      </div>
+      <div class="setup-step">
+        <div class="ss-num">4</div>
+        <div class="ss-text">Copie a <strong>URL do aplicativo web</strong> e cole abaixo</div>
+      </div>
+    </div>
+
+    <div class="fg">
+      <label class="fl">URL do Apps Script Web App</label>
+      <input type="url" class="fi" id="cfg-sheets" placeholder="https://script.google.com/macros/s/...">
+      <div style="font-size:10.5px;color:var(--muted);margin-top:5px">Cole a URL gerada após implantar o script</div>
+    </div>
+
+    <div class="fg">
+      <label class="fl">Gemini API Key</label>
+      <input type="password" class="fi" id="cfg-gemini" placeholder="AIza...">
+      <div style="font-size:10.5px;color:var(--muted);margin-top:5px">Obtenha gratuitamente em <strong>aistudio.google.com</strong></div>
+    </div>
+
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeSettings()">Cancelar</button>
+      <button class="btn btn-navy" onclick="saveSettings()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════════════════ SCRIPT ══════════════════════════════ -->
+<script>
+// ─────────────────────────────────────────────
+// CONFIG & STATE
+// ─────────────────────────────────────────────
+const CFG = {
+  get sheetsUrl() { return localStorage.getItem('lo_sheets') || ''; },
+  get geminiKey() { return localStorage.getItem('lo_gemini') || ''; },
+};
+
+const CATS = {
+  personal: { label:'Pessoal',  icon:'👤', color:'var(--cat-personal)' },
+  work:     { label:'Trabalho', icon:'💼', color:'var(--cat-work)' },
+  biblical: { label:'Bíblico',  icon:'✝️', color:'var(--cat-biblical)' },
+  english:  { label:'Inglês',   icon:'🇬🇧', color:'var(--cat-english)' },
+  health:   { label:'Saúde',    icon:'💪', color:'var(--cat-health)' },
+  study:    { label:'Estudo',   icon:'📚', color:'var(--cat-study)' },
+};
+
+const PDAYS = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const FDAYS = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+
+let tasks = [];
+let selDate = new Date();
+let selCatKey = 'personal';
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  initHeader();
+  initDayStrip();
+  loadTasks();
+  const today = fmtDate(new Date());
+  document.getElementById('f-date').value = today;
+  document.getElementById('cfg-sheets').value = CFG.sheetsUrl;
+  document.getElementById('cfg-gemini').value = CFG.geminiKey;
+});
+
+function fmtDate(d) { return d.toISOString().split('T')[0]; }
+function sameDay(a, b) { return a.toDateString() === b.toDateString(); }
+
+// ─────────────────────────────────────────────
+// HEADER
+// ─────────────────────────────────────────────
+function initHeader() {
+  const h = new Date().getHours();
+  const g = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+  document.getElementById('greeting').innerHTML = `${g}, <em>Wagner.</em>`;
+  const opts = { weekday:'long', day:'numeric', month:'long' };
+  document.getElementById('hdate').textContent = new Date().toLocaleDateString('pt-BR', opts);
+}
+
+// ─────────────────────────────────────────────
+// DAY STRIP
+// ─────────────────────────────────────────────
+function initDayStrip() {
+  const strip = document.getElementById('day-strip');
+  strip.innerHTML = '';
+  const today = new Date();
+  for (let i = -1; i <= 6; i++) {
+    const d = new Date(today);
+    d.setDate(today.getDate() + i);
+    const chip = document.createElement('div');
+    chip.className = 'day-chip' + (sameDay(d, selDate) ? ' active' : '');
+    chip.dataset.date = fmtDate(d);
+    chip.innerHTML = `
+      <span class="dc-label">${sameDay(d, today) ? 'hoje' : PDAYS[d.getDay()]}</span>
+      <span class="dc-num">${d.getDate()}</span>
+      <span class="dc-dot"></span>`;
+    chip.onclick = () => { selectDay(d); };
+    strip.appendChild(chip);
+    if (sameDay(d, today)) setTimeout(() => chip.scrollIntoView({ inline:'center', block:'nearest', behavior:'smooth' }), 80);
+  }
+}
+
+function selectDay(d) {
+  selDate = d;
+  document.querySelectorAll('.day-chip').forEach(c => c.classList.remove('active'));
+  const chip = document.querySelector(`.day-chip[data-date="${fmtDate(d)}"]`);
+  if (chip) chip.classList.add('active');
+  document.getElementById('f-date').value = fmtDate(d);
+  renderToday();
+}
+
+function updateDots() {
+  document.querySelectorAll('.day-chip').forEach(chip => {
+    const d = new Date(chip.dataset.date + 'T12:00:00');
+    const ds = chip.dataset.date;
+    const has = tasks.some(t => matchesDay(t, d, ds));
+    chip.classList.toggle('has-tasks', has);
+  });
+}
+
+function matchesDay(t, d, ds) {
+  if (t.recurrence === 'daily') return true;
+  if (t.recurrence === 'weekly') return new Date(t.date + 'T12:00:00').getDay() === d.getDay();
+  return t.date === ds;
+}
+
+// ─────────────────────────────────────────────
+// TASKS — LOAD
+// ─────────────────────────────────────────────
+function loadTasks() {
+  const stored = localStorage.getItem('lo_tasks');
+  tasks = stored ? JSON.parse(stored) : defaultTasks();
+  renderToday();
+  renderWeek();
+  updateDots();
+  if (CFG.sheetsUrl) syncFromSheets();
+}
+
+function saveTasks() { localStorage.setItem('lo_tasks', JSON.stringify(tasks)); }
+
+function defaultTasks() {
+  const today = fmtDate(new Date());
+  return [
+    { id:'s1', title:'Ler a Bíblia', cat:'biblical', date:today, time:'07:00', priority:'high', recurrence:'daily', status:'pending', desc:'' },
+    { id:'s2', title:'Revisar dashboard Navega Baleia', cat:'work', date:today, time:'09:00', priority:'high', recurrence:'none', status:'pending', desc:'' },
+    { id:'s3', title:'Wagner.English — 10 cards', cat:'english', date:today, time:'12:00', priority:'medium', recurrence:'daily', status:'pending', desc:'' },
+    { id:'s4', title:'Caminhar 30 minutos', cat:'health', date:today, time:'18:00', priority:'medium', recurrence:'daily', status:'pending', desc:'' },
+    { id:'s5', title:'Preparar perguntas entrevista A&M', cat:'work', date:today, time:'20:00', priority:'high', recurrence:'none', status:'pending', desc:'' },
+  ];
+}
+
+// ─────────────────────────────────────────────
+// RENDER — TODAY
+// ─────────────────────────────────────────────
+function renderToday() {
+  const ds = fmtDate(selDate);
+  const list = tasks.filter(t => matchesDay(t, selDate, ds))
+    .sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+
+  const done = list.filter(t => t.status === 'done').length;
+  document.getElementById('today-count').textContent = `${done}/${list.length} feitas`;
+
+  const el = document.getElementById('today-list');
+  if (!list.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">✦</div><div class="empty-text">Nenhuma tarefa neste dia.<br>Toque em + para adicionar.</div></div>`;
+    return;
+  }
+  el.innerHTML = list.map(renderCard).join('');
+}
+
+// ─────────────────────────────────────────────
+// RENDER — WEEK
+// ─────────────────────────────────────────────
+function renderWeek() {
+  const today = new Date();
+  let html = '';
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(today);
+    d.setDate(today.getDate() + i);
+    const ds = fmtDate(d);
+    const list = tasks.filter(t => matchesDay(t, d, ds))
+      .sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+    const isTd = sameDay(d, today);
+    html += `
+      <div class="wday">
+        <div class="wday-header">
+          <span class="wday-label${isTd ? ' today' : ''}">${isTd ? 'Hoje' : FDAYS[d.getDay()]} · ${d.getDate()}/${d.getMonth()+1}</span>
+          ${list.length ? `<span class="wday-count">${list.length}</span>` : ''}
+          <div class="wday-line"></div>
+        </div>
+        ${list.length ? list.map(renderCard).join('') : '<div class="wday-free">Dia livre</div>'}
+      </div>`;
+  }
+  document.getElementById('week-content').innerHTML = html;
+}
+
+// ─────────────────────────────────────────────
+// RENDER — CARD
+// ─────────────────────────────────────────────
+function renderCard(t) {
+  const cat = CATS[t.cat] || CATS.personal;
+  const done = t.status === 'done';
+  const pri = t.priority === 'high' ? '🔴' : t.priority === 'low' ? '🟢' : '🟡';
+  return `
+    <div class="tc${done ? ' done' : ''}" style="--cc:${cat.color}">
+      <div class="tc-check" onclick="toggleTask('${t.id}',event)">
+        <span class="tc-check-icon">✓</span>
+      </div>
+      <div class="tc-body">
+        <div class="tc-title">${t.title}</div>
+        <div class="tc-meta">
+          ${t.time ? `<span class="tc-time">${t.time}</span>` : ''}
+          <span class="tc-cat" style="--cc:${cat.color}">${cat.icon} ${cat.label}</span>
+          <span class="tc-pri">${pri}</span>
+          ${t.recurrence !== 'none' ? `<span class="tc-rec">↻</span>` : ''}
+        </div>
+      </div>
+    </div>`;
+}
+
+// ─────────────────────────────────────────────
+// TOGGLE TASK
+// ─────────────────────────────────────────────
+function toggleTask(id, e) {
+  e.stopPropagation();
+  const t = tasks.find(x => x.id === id);
+  if (!t) return;
+  t.status = t.status === 'done' ? 'pending' : 'done';
+  saveTasks();
+  renderToday();
+  renderWeek();
+  if (CFG.sheetsUrl) sheetsFetch(`action=toggleTask&id=${id}&status=${t.status}`);
+}
+
+// ─────────────────────────────────────────────
+// ADD TASK
+// ─────────────────────────────────────────────
+function openAdd() { document.getElementById('add-sheet').classList.add('open'); }
+
+function overlayClose(e, id) {
+  if (e.target === document.getElementById(id))
+    document.getElementById(id).classList.remove('open');
+}
+
+function selCat(el) {
+  document.querySelectorAll('.co').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+  selCatKey = el.dataset.cat;
+}
+
+function clearAI() {
+  document.getElementById('ai-in').value = '';
+  document.getElementById('ai-prev').classList.remove('show');
+}
+
+async function geminiParse() {
+  const txt = document.getElementById('ai-in').value.trim();
+  if (!txt) return toast('Descreva a tarefa primeiro');
+  if (!CFG.geminiKey) return toast('Configure sua chave Gemini em ⚙️');
+
+  const btn = document.getElementById('ai-btn');
+  btn.innerHTML = '<span class="spin"></span>';
+  btn.disabled = true;
+
+  const today = fmtDate(new Date());
+  const tomorrow = fmtDate(new Date(Date.now() + 86400000));
+
+  const prompt = `Analise e extraia dados de uma tarefa. Responda APENAS com JSON válido sem markdown.
+Texto: "${txt}"
+Hoje: ${today} | Amanhã: ${tomorrow}
+Categorias: work=trabalho/reunião/profissional, personal=pessoal/lazer, biblical=bíblico/devocional/oração/leitura, english=inglês/vocabulary/estudo inglês, health=saúde/exercício/corrida/academia, study=estudo/MBA/curso/faculdade
+JSON:{"title":"string","cat":"work|personal|biblical|english|health|study","date":"YYYY-MM-DD","time":"HH:MM ou null","priority":"high|medium|low","recurrence":"none|daily|weekly|monthly","desc":"string"}`;
+
+  try {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${CFG.geminiKey}`,
+      { method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ contents:[{parts:[{text:prompt}]}] }) });
+    const data = await r.json();
+    const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const p = JSON.parse(raw.replace(/```json|```/g,'').trim());
+
+    document.getElementById('f-title').value = p.title || '';
+    document.getElementById('f-date').value  = p.date  || today;
+    document.getElementById('f-time').value  = p.time  || '';
+    document.getElementById('f-pri').value   = p.priority  || 'medium';
+    document.getElementById('f-rec').value   = p.recurrence || 'none';
+    document.getElementById('f-desc').value  = p.desc || '';
+
+    const catEl = document.querySelector(`.co[data-cat="${p.cat}"]`);
+    if (catEl) selCat(catEl);
+
+    const cat = CATS[p.cat] || CATS.personal;
+    const tags = [
+      `${cat.icon} ${cat.label}`,
+      p.date ? p.date.split('-').reverse().join('/') : '',
+      p.time || '',
+      p.priority === 'high' ? '🔴 Alta' : p.priority === 'low' ? '🟢 Baixa' : '🟡 Média',
+      p.recurrence !== 'none' ? `↻ ${p.recurrence}` : '',
+    ].filter(Boolean);
+
+    document.getElementById('prev-title').textContent = p.title;
+    document.getElementById('prev-tags').innerHTML = tags.map(x => `<span class="ai-prev-tag">${x}</span>`).join('');
+    document.getElementById('ai-prev').classList.add('show');
+    toast('✦ Gemini interpretou a tarefa');
+  } catch(err) {
+    toast('Erro ao interpretar. Preencha manualmente.');
+  } finally {
+    btn.innerHTML = '✦ Interpretar';
+    btn.disabled = false;
+  }
+}
+
+function saveTask() {
+  const title = document.getElementById('f-title').value.trim();
+  if (!title) return toast('Título é obrigatório');
+
+  const task = {
+    id: Date.now().toString(),
+    title,
+    cat:       selCatKey,
+    date:      document.getElementById('f-date').value || fmtDate(new Date()),
+    time:      document.getElementById('f-time').value || '',
+    priority:  document.getElementById('f-pri').value,
+    recurrence:document.getElementById('f-rec').value,
+    desc:      document.getElementById('f-desc').value || '',
+    status:    'pending',
+  };
+
+  tasks.push(task);
+  saveTasks();
+  renderToday();
+  renderWeek();
+  updateDots();
+
+  document.getElementById('add-sheet').classList.remove('open');
+  resetForm();
+  toast('Tarefa salva ✓');
+
+  if (CFG.sheetsUrl) sheetsFetch('action=addTask&' + new URLSearchParams(task));
+}
+
+function resetForm() {
+  document.getElementById('ai-in').value = '';
+  document.getElementById('f-title').value = '';
+  document.getElementById('f-time').value = '';
+  document.getElementById('f-desc').value = '';
+  document.getElementById('ai-prev').classList.remove('show');
+  selCat(document.querySelector('.co[data-cat="personal"]'));
+}
+
+// ─────────────────────────────────────────────
+// MORNING BRIEFING
+// ─────────────────────────────────────────────
+async function generateBriefing() {
+  if (!CFG.geminiKey) return toast('Configure sua chave Gemini em ⚙️');
+  const btn = document.getElementById('b-btn');
+  btn.innerHTML = '<span class="spin"></span> Gerando...';
+  btn.disabled = true;
+
+  const ds = fmtDate(new Date());
+  const hoje = tasks.filter(t => matchesDay(t, new Date(), ds));
+  const pendentes = hoje.filter(t => t.status !== 'done');
+
+  const prompt = `Você é o assistente pessoal de Wagner Ramos, PMO & BI Analyst no Hospital da Baleia em BH, candidato na Alvarez & Marsal Infra. Gere um briefing matinal em 3-4 linhas, direto e motivador, em português brasileiro.
+
+Tarefas de hoje (${pendentes.length} pendentes): ${JSON.stringify(pendentes.map(t => ({ t: t.title, c: t.cat, p: t.priority, h: t.time })))}
+
+Destaque a tarefa mais crítica. Seja energético e específico. Máximo 65 palavras.`;
+
+  try {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${CFG.geminiKey}`,
+      { method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ contents:[{parts:[{text:prompt}]}] }) });
+    const data = await r.json();
+    const txt = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Bom dia! Foco nas prioridades.';
+    document.getElementById('b-text').textContent = txt;
+    btn.textContent = '↺ Atualizar';
+  } catch {
+    toast('Erro ao gerar briefing');
+    btn.textContent = '✦ Tentar novamente';
+  }
+  btn.disabled = false;
+}
+
+// ─────────────────────────────────────────────
+// DEVOCIONAL
+// ─────────────────────────────────────────────
+function openDevo() { document.getElementById('devo-sheet').classList.add('open'); }
+
+async function generateDevo() {
+  if (!CFG.geminiKey) return toast('Configure sua chave Gemini em ⚙️');
+  const feel = document.getElementById('devo-feel').value;
+  const btn = document.getElementById('devo-btn');
+  btn.innerHTML = '<span class="spin"></span> Gerando...';
+  btn.disabled = true;
+
+  const prompt = `Gere um devocional cristão personalizado, caloroso e prático. Formato EXATO — use esses marcadores:
+VERSICULO: [texto do versículo] — [livro capítulo:versículo]
+REFLEXAO: [texto da reflexão em 3-4 linhas conectando o versículo à vida prática]
+ORACAO: [oração curta em 2-3 linhas]
+
+${feel ? `Contexto: a pessoa está se sentindo: "${feel}"` : 'Contexto: início do dia, busca foco e propósito.'}
+
+Escreva em português brasileiro. Seja específico e pessoal, não genérico.`;
+
+  try {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${CFG.geminiKey}`,
+      { method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ contents:[{parts:[{text:prompt}]}] }) });
+    const data = await r.json();
+    const txt = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+
+    let html = '';
+    txt.split('\n').forEach(line => {
+      const l = line.trim();
+      if (l.startsWith('VERSICULO:')) {
+        html += `<div class="devo-verse"><div class="devo-lbl">✦ Versículo</div><div class="devo-v-text">${l.replace('VERSICULO:','').trim()}</div></div>`;
+      } else if (l.startsWith('REFLEXAO:')) {
+        html += `<div class="devo-section"><div class="devo-s-lbl">Reflexão</div><div class="devo-body">${l.replace('REFLEXAO:','').trim()}</div></div>`;
+      } else if (l.startsWith('ORACAO:')) {
+        html += `<div class="devo-section"><div class="devo-s-lbl">Oração</div><div class="devo-prayer">${l.replace('ORACAO:','').trim()}</div></div>`;
+      }
+    });
+    if (!html) html = `<div class="devo-body">${txt}</div>`;
+
+    document.getElementById('devo-result').innerHTML = html;
+    document.getElementById('devo-input-wrap').style.display = 'none';
+    document.getElementById('devo-sub').textContent = 'Concluído hoje ✓';
+    toast('✦ Devocional gerado');
+  } catch {
+    toast('Erro ao gerar devocional');
+  }
+  btn.innerHTML = '✦ Gerar Devocional';
+  btn.disabled = false;
+}
+
+// ─────────────────────────────────────────────
+// GOOGLE SHEETS SYNC
+// ─────────────────────────────────────────────
+async function syncFromSheets() {
+  try {
+    const r = await fetch(`${CFG.sheetsUrl}?action=getTasks`);
+    const data = await r.json();
+    if (Array.isArray(data.tasks) && data.tasks.length) {
+      tasks = data.tasks;
+      saveTasks();
+      renderToday();
+      renderWeek();
+      updateDots();
+    }
+  } catch { /* offline mode */ }
+}
+
+function sheetsFetch(params) {
+  if (!CFG.sheetsUrl) return;
+  fetch(`${CFG.sheetsUrl}?${params}`).catch(() => {});
+}
+
+// ─────────────────────────────────────────────
+// VIEWS
+// ─────────────────────────────────────────────
+function setView(v) {
+  document.querySelectorAll('.view').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(x => x.classList.remove('active'));
+  if (v === 'today') {
+    document.getElementById('v-today').classList.add('active');
+    document.getElementById('ni-hoje').classList.add('active');
+  } else {
+    document.getElementById('v-week').classList.add('active');
+    document.getElementById('ni-semana').classList.add('active');
+    renderWeek();
+  }
+}
+
+// ─────────────────────────────────────────────
+// SETTINGS
+// ─────────────────────────────────────────────
+function openSettings() { document.getElementById('settings-modal').classList.add('open'); }
+function closeSettings() { document.getElementById('settings-modal').classList.remove('open'); }
+function saveSettings() {
+  localStorage.setItem('lo_sheets', document.getElementById('cfg-sheets').value.trim());
+  localStorage.setItem('lo_gemini', document.getElementById('cfg-gemini').value.trim());
+  closeSettings();
+  toast('Configurações salvas ✓');
+  if (CFG.sheetsUrl) syncFromSheets();
+}
+
+// ─────────────────────────────────────────────
+// TOAST
+// ─────────────────────────────────────────────
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2600);
+}
+</script>
+</body>
+</html>
